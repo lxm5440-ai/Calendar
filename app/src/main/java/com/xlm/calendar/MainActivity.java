@@ -11,9 +11,8 @@ import android.widget.*;
 import java.util.*;
 public class MainActivity extends Activity{
  Calendar view=Calendar.getInstance(),sel=Calendar.getInstance();
- LinearLayout gridBox,detailBox,eventBox,listBox;
- TextView bigMonth,yearMonth,prevNum,nextNum;
- boolean listMode=false;
+ LinearLayout gridBox,detailBox,eventBox;
+ TextView bigMonth,yearMonth,prevNum,nextNum,todayTitle,todaySub;
  float downX,downY;
  static final int RED=0xFFE5484D,DARK=0xFF222222,GRAY=0xFF888888,LIGHT=0xFFCCCCCC;
  int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
@@ -23,39 +22,40 @@ public class MainActivity extends Activity{
   super.onCreate(b);
   Events.scheduleAll(this);
   ScrollView sv=new ScrollView(this);sv.setBackgroundColor(0xFFF7F7F7);sv.setFillViewport(true);
-  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(10),dp(16),dp(12));
+  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(22),dp(16),dp(16));
   sv.addView(root);setContentView(sv);
-  LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);
-  prevNum=tv("",20,GRAY,true);prevNum.setGravity(Gravity.CENTER);
+  Calendar now=Calendar.getInstance();
+  todayTitle=tv(now.get(Calendar.YEAR)+"年"+(now.get(Calendar.MONTH)+1)+"月"+now.get(Calendar.DATE)+"日",36,DARK,true);
+  todayTitle.setOnClickListener(v->{view=Calendar.getInstance();sel=Calendar.getInstance();render();});
+  root.addView(todayTitle);
+  String tf=Cal.festival(now.getTime());
+  todaySub=tv(Cal.WEEK[now.get(Calendar.DAY_OF_WEEK)-1]+" · 农历 "+Cal.lunarFull(now.getTime())+(tf!=null?" · "+tf:""),14,GRAY,false);
+  todaySub.setPadding(0,dp(4),0,0);root.addView(todaySub);
+  LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER);
+  LinearLayout.LayoutParams headLp=new LinearLayout.LayoutParams(-1,-2);headLp.topMargin=dp(14);headLp.bottomMargin=dp(8);
+  prevNum=tv("",22,GRAY,true);prevNum.setGravity(Gravity.CENTER);
   prevNum.setOnClickListener(v->changeMonth(-1));
-  head.addView(prevNum,new LinearLayout.LayoutParams(dp(42),dp(56)));
+  head.addView(prevNum,new LinearLayout.LayoutParams(dp(64),dp(64)));
   LinearLayout center=new LinearLayout(this);center.setOrientation(LinearLayout.VERTICAL);center.setGravity(Gravity.CENTER);
-  bigMonth=tv("",42,RED,true);bigMonth.setGravity(Gravity.CENTER);bigMonth.setPadding(0,-dp(6),0,-dp(4));
-  yearMonth=tv("",12,GRAY,false);yearMonth.setGravity(Gravity.CENTER);
+  bigMonth=tv("",52,RED,true);bigMonth.setGravity(Gravity.CENTER);bigMonth.setPadding(0,-dp(8),0,-dp(6));
+  yearMonth=tv("",13,GRAY,false);yearMonth.setGravity(Gravity.CENTER);
   center.addView(bigMonth);center.addView(yearMonth);
-  head.addView(center,new LinearLayout.LayoutParams(dp(84),-2));
-  nextNum=tv("",20,GRAY,true);nextNum.setGravity(Gravity.CENTER);
+  head.addView(center,new LinearLayout.LayoutParams(dp(110),-2));
+  nextNum=tv("",22,GRAY,true);nextNum.setGravity(Gravity.CENTER);
   nextNum.setOnClickListener(v->changeMonth(1));
-  head.addView(nextNum,new LinearLayout.LayoutParams(dp(42),dp(56)));
-  View sp=new View(this);head.addView(sp,new LinearLayout.LayoutParams(0,1,1));
-  head.addView(btn("今天",v->{view=Calendar.getInstance();sel=Calendar.getInstance();listMode=false;render();}));
-  head.addView(btn("节日",v->{listMode=!listMode;render();}));
-  root.addView(head);
-  TextView hint=tv("左右滑动切换月份 · 点日期添加事件",11,LIGHT,false);hint.setGravity(Gravity.CENTER);hint.setPadding(0,dp(2),0,dp(6));
-  root.addView(hint);
-  gridBox=card();gridBox.setPadding(dp(8),dp(8),dp(8),dp(8));root.addView(gridBox);
-  detailBox=card();detailBox.setPadding(dp(14),dp(10),dp(14),dp(10));
-  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(10);root.addView(detailBox,lp);
-  eventBox=card();eventBox.setPadding(dp(14),dp(8),dp(14),dp(8));
-  LinearLayout.LayoutParams lp3=new LinearLayout.LayoutParams(-1,-2);lp3.topMargin=dp(10);root.addView(eventBox,lp3);
-  listBox=card();listBox.setPadding(dp(16),dp(8),dp(16),dp(8));
-  LinearLayout.LayoutParams lp2=new LinearLayout.LayoutParams(-1,-2);lp2.topMargin=dp(10);root.addView(listBox,lp2);
+  head.addView(nextNum,new LinearLayout.LayoutParams(dp(64),dp(64)));
+  root.addView(head,headLp);
+  gridBox=card();gridBox.setPadding(dp(8),dp(12),dp(8),dp(12));root.addView(gridBox);
+  detailBox=card();detailBox.setPadding(dp(14),dp(14),dp(14),dp(14));
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(12);root.addView(detailBox,lp);
+  eventBox=card();eventBox.setPadding(dp(14),dp(12),dp(14),dp(12));
+  LinearLayout.LayoutParams lp3=new LinearLayout.LayoutParams(-1,-2);lp3.topMargin=dp(12);root.addView(eventBox,lp3);
   render();
  }
  LinearLayout card(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setBackground(bg(Color.WHITE,18));return l;}
  public boolean dispatchTouchEvent(MotionEvent e){
   if(e.getAction()==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();}
-  if(e.getAction()==MotionEvent.ACTION_UP&&!listMode){
+  if(e.getAction()==MotionEvent.ACTION_UP){
    float dx=e.getX()-downX,dy=e.getY()-downY;
    if(Math.abs(dx)>dp(64)&&Math.abs(dx)>Math.abs(dy)*1.5f){changeMonth(dx<0?1:-1);return true;}
   }
@@ -66,7 +66,7 @@ public class MainActivity extends Activity{
   view.add(Calendar.MONTH,delta);
   sel=(Calendar)view.clone();
   sel.set(Calendar.DATE,Math.min(day,sel.getActualMaximum(Calendar.DATE)));
-  listMode=false;render();
+  render();
  }
  Button btn(String s,View.OnClickListener l){
   Button b=new Button(this);b.setText(s);b.setTextSize(14);b.setTextColor(RED);b.setAllCaps(false);
@@ -81,12 +81,7 @@ public class MainActivity extends Activity{
   yearMonth.setText(y+"年"+(m+1)+"月");
   prevNum.setText(String.valueOf(((m+11)%12)+1));
   nextNum.setText(String.valueOf(((m+1)%12)+1));
-  gridBox.removeAllViews();detailBox.removeAllViews();eventBox.removeAllViews();listBox.removeAllViews();
-  gridBox.setVisibility(listMode?View.GONE:View.VISIBLE);
-  detailBox.setVisibility(listMode?View.GONE:View.VISIBLE);
-  eventBox.setVisibility(listMode?View.GONE:View.VISIBLE);
-  listBox.setVisibility(listMode?View.VISIBLE:View.GONE);
-  if(listMode){renderList();return;}
+  gridBox.removeAllViews();detailBox.removeAllViews();eventBox.removeAllViews();
   List<Events.Ev> evs=Events.load(this);
   String[] wk={"日","一","二","三","四","五","六"};
   LinearLayout hr=new LinearLayout(this);
@@ -104,15 +99,15 @@ public class MainActivity extends Activity{
     boolean isToday=sameDay(day,today),isSel=sameDay(day,sel);
     boolean weekend=col==0||col==6;
     LinearLayout cell=new LinearLayout(this);cell.setOrientation(LinearLayout.VERTICAL);cell.setGravity(Gravity.CENTER);
-    cell.setPadding(0,dp(4),0,dp(3));
+    cell.setPadding(0,dp(7),0,dp(6));
     if(isSel)cell.setBackground(bg(RED,14));
     else if(isToday){GradientDrawable g=new GradientDrawable();g.setCornerRadius(dp(14));g.setStroke(dp(1),RED);cell.setBackground(g);}
     String fest=Cal.festival(day.getTime());
     int dc=isSel?Color.WHITE:!inMonth?LIGHT:(weekend||fest!=null)?RED:DARK;
-    TextView d=tv(String.valueOf(day.get(Calendar.DATE)),17,dc,isToday||isSel);d.setGravity(Gravity.CENTER);
+    TextView d=tv(String.valueOf(day.get(Calendar.DATE)),19,dc,isToday||isSel);d.setGravity(Gravity.CENTER);
     String sub=fest!=null?fest:Cal.lunarShort(day.getTime());
     if(sub.length()>3)sub=sub.substring(0,3);
-    TextView s=tv(sub,10,isSel?0xFFFFD9D9:!inMonth?LIGHT:fest!=null?RED:GRAY,false);s.setGravity(Gravity.CENTER);
+    TextView s=tv(sub,11,isSel?0xFFFFD9D9:!inMonth?LIGHT:fest!=null?RED:GRAY,false);s.setGravity(Gravity.CENTER);
     cell.addView(d);cell.addView(s);
     boolean has=false;for(Events.Ev e:evs)if(Events.occursOn(e,day)){has=true;break;}
     View dot=new View(this);
@@ -214,28 +209,4 @@ public class MainActivity extends Activity{
    }).show();
  }
  static boolean isStatutory(String f){return Arrays.asList("元旦","春节","除夕","清明节","劳动节","端午节","中秋节","国庆节").contains(f);}
- void renderList(){
-  bigMonth.setText(String.valueOf(view.get(Calendar.MONTH)+1));
-  Calendar c=Calendar.getInstance();c.set(Calendar.HOUR_OF_DAY,0);c.set(Calendar.MINUTE,0);c.set(Calendar.SECOND,0);c.set(Calendar.MILLISECOND,0);
-  long todayMs=c.getTimeInMillis();
-  int shown=0;
-  for(int i=0;i<400&&shown<40;i++){
-   String f=Cal.festival(c.getTime());
-   if(f!=null){
-    LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(0,dp(10),0,dp(10));
-    LinearLayout left=new LinearLayout(this);left.setOrientation(LinearLayout.VERTICAL);
-    left.addView(tv(f+(isStatutory(f)?"  休":""),16,isStatutory(f)?RED:DARK,true));
-    String lf=Cal.lunarFull(c.getTime());
-    left.addView(tv(c.get(Calendar.YEAR)+"年"+(c.get(Calendar.MONTH)+1)+"月"+c.get(Calendar.DATE)+"日 "+Cal.WEEK[c.get(Calendar.DAY_OF_WEEK)-1]+" · 农历"+lf.substring(lf.indexOf('）')+1),12,GRAY,false));
-    r.addView(left,new LinearLayout.LayoutParams(0,-2,1));
-    long diff=(c.getTimeInMillis()-todayMs)/86400000L;
-    r.addView(tv(diff==0?"今天":diff+"天后",14,RED,true));
-    listBox.addView(r);
-    View line=new View(this);line.setBackgroundColor(0xFFF0F0F0);listBox.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));
-    shown++;
-   }
-   c.add(Calendar.DATE,1);
-  }
-  TextView note=tv("法定假日的调休安排以官方公布为准。",12,GRAY,false);note.setPadding(0,dp(10),0,dp(6));listBox.addView(note);
- }
 }

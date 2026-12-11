@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:padding="14dp" android:background="@drawable/widget_bg">
+ <TextView android:id="@+id/day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="52sp" android:textStyle="bold" android:textColor="#E5484D"/>
+ <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="14dp">
+  <TextView android:id="@+id/ym" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" android:textStyle="bold" android:textColor="#222222"/>
+  <TextView android:id="@+id/week" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#666666"/>
+  <TextView android:id="@+id/lunar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#666666"/>
+  <TextView android:id="@+id/festival" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#E5484D"/>
+ </LinearLayout>
+</LinearLayout>

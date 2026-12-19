@@ -1,0 +1,8 @@
+{
+  "version": "2026.12.19",
+  "skipTexts": ["跳过", "跳过广告", "关闭广告", "skip", "skip ad", "skip ads"],
+  "skipIds": ["skip", "splash_skip", "tt_splash_skip_btn", "skip_btn", "ad_skip"],
+  "shopping": ["com.taobao.taobao", "com.jingdong.app.mall", "com.xunmeng.pinduoduo", "com.tmall.wireless", "com.suning.mobile.ebuy", "com.achievo.vipshop", "com.sankuai.meituan", "me.ele", "com.taobao.idlefish"],
+  "adSources": ["com.ss.android.ugc.aweme", "com.smile.gifmaker", "com.xingin.xhs", "com.sina.weibo", "tv.danmaku.bili", "com.baidu.searchbox", "com.ss.android.article.news", "com.qiyi.video", "com.youku.phone", "com.tencent.qqlive", "com.zhihu.android", "com.baidu.tieba", "com.ss.android.ugc.live", "com.netease.newsreader.activity"],
+  "never": ["com.unionpay", "com.icbc", "com.chinamworld.main", "com.android.bankabc", "cn.com.cmbc.newmbank", "com.bankcomm.Bankcomm", "com.psbc.mobilebank", "com.spdb.mobilebank", "com.cebbank.mobilebank"]
+}
